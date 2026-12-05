@@ -47,7 +47,7 @@ export function cartTotal(items) {
   for (const item of items) {
     const product = findProduct(item.id);
     if (!product) continue;
-    subtotal += product.price;
+    subtotal += product.price * item.qty;
   }
   return { subtotal, total: subtotal };
 }

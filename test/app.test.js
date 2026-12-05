@@ -30,6 +30,16 @@ test("cart total for single items", async () => {
   assert.equal(t.subtotal, 1450 + 650);
 });
 
+test("cart total multiplies by quantity", async () => {
+  const t = await (await post("/api/cart/total", { items: [{ id: "p1", qty: 3 }] })).json();
+  assert.equal(t.subtotal, 1450 * 3);
+});
+
+test("cart total with multiple items and quantities", async () => {
+  const t = await (await post("/api/cart/total", { items: [{ id: "p1", qty: 3 }, { id: "p3", qty: 2 }] })).json();
+  assert.equal(t.subtotal, 1450 * 3 + 650 * 2);
+});
+
 test("placing and reading back an order", async () => {
   const res = await post("/api/orders", { customer: "ana", items: [{ id: "p2", qty: 1 }] });
   assert.equal(res.status, 201);
