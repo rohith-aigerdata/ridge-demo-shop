@@ -147,6 +147,9 @@
     }
     #checkout { width: 100%; margin-top: 14px; padding: 12px; }
     footer { padding: 0 clamp(16px, 4vw, 48px) 40px; color: var(--muted); font-size: 13px; }
+    .head-right { display: flex; align-items: center; gap: 14px; }
+    .nav-link { color: var(--cyan-deep); font-size: 13px; font-weight: 600; text-decoration: none; }
+    .nav-link:hover { text-decoration: underline; }
 
     @media (max-width: 860px) {
       main { grid-template-columns: 1fr; }
@@ -167,7 +170,10 @@
         <h1>Ridge Demo Shop</h1>
       </div>
     </div>
-    <span class="eyebrow" id="status" role="status" aria-live="polite"></span>
+    <div class="head-right">
+      <span class="eyebrow" id="status" role="status" aria-live="polite"></span>
+      <a class="nav-link" href="/notifications.html">Notifications</a>
+    </div>
   </header>
 
   <section class="hero">

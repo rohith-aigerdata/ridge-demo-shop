@@ -3,6 +3,7 @@
 import express from "express";
 import { products, findProduct } from "./catalog.js";
 import { createOrder, getOrder } from "./orders.js";
+import { addNotification, listNotifications, getNotification } from "./notifications.js";
 
 export function createApp() {
   const app = express();
@@ -31,12 +32,23 @@ export function createApp() {
     const items = Array.isArray(req.body?.items) ? req.body.items : [];
     if (!items.length) return res.status(422).json({ error: "cart is empty" });
     const order = createOrder({ customer: req.body.customer ?? "guest", items, total: cartTotal(items).total });
+    addNotification({ kind: "order_placed", message: `Order ${order.id} placed`, orderId: order.id });
     res.status(201).json(order);
   });
 
   app.get("/api/orders/:id", (req, res) => {
     const order = getOrder(req.params.id);
     res.json({ id: order.id, status: order.status, items: order.items.length, total: order.total });
+  });
+
+  app.get("/api/notifications", (_req, res) => {
+    res.json(listNotifications());
+  });
+
+  app.get("/api/notifications/:id", (req, res) => {
+    const notification = getNotification(req.params.id);
+    if (!notification) return res.status(404).json({ error: "notification not found" });
+    res.json(notification);
   });
 
   return app;

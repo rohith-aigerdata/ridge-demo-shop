@@ -64,3 +64,29 @@ test("placing and reading back an order", async () => {
   const back = await (await fetch(`${base}/api/orders/${order.id}`)).json();
   assert.equal(back.status, "placed");
 });
+
+test("notifications list is returned as JSON", async () => {
+  const res = await fetch(base + "/api/notifications");
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(await res.json()));
+});
+
+test("placing an order creates an order notification", async () => {
+  const order = await (await post("/api/orders", { customer: "bo", items: [{ id: "p1", qty: 1 }] })).json();
+  const notifications = await (await fetch(base + "/api/notifications")).json();
+  const mine = notifications.find((n) => n.orderId === order.id);
+  assert.ok(mine, "no notification for the new order");
+  assert.equal(mine.kind, "order_placed");
+  assert.match(mine.message, new RegExp(order.id));
+});
+
+test("unknown notification is a 404", async () => {
+  assert.equal((await fetch(base + "/api/notifications/nope")).status, 404);
+});
+
+test("notification page is served at /notifications.html", async () => {
+  const res = await fetch(base + "/notifications.html");
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /text\/html/);
+  assert.ok((await res.text()).includes('id="notifications"'));
+});
