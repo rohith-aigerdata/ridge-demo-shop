@@ -10,7 +10,8 @@ test("round trip", () => {
   assert.equal(decryptSecret(key, encryptSecret(key, "s3cret", aad), aad), "s3cret");
 });
 test("fresh IV per encryption", () => {
-  const a = encryptSecret(key, "x", aad), b = encryptSecret(key, "x", aad);
+  const p = "same plaintext, long enough that collisions are negligible";
+  const a = encryptSecret(key, p, aad), b = encryptSecret(key, p, aad);
   assert.notDeepEqual(a.iv, b.iv);
   assert.notDeepEqual(a.ciphertext, b.ciphertext);
 });
