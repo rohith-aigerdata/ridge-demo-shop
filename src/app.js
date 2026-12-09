@@ -3,6 +3,7 @@
 import express from "express";
 import { products, findProduct } from "./catalog.js";
 import { createOrder, getOrder } from "./orders.js";
+import { listNotifications } from "./notifications.js";
 
 export function createApp() {
   const app = express();
@@ -37,6 +38,10 @@ export function createApp() {
   app.get("/api/orders/:id", (req, res) => {
     const order = getOrder(req.params.id);
     res.json({ id: order.id, status: order.status, items: order.items.length, total: order.total });
+  });
+
+  app.get("/api/notifications", (_req, res) => {
+    res.json(listNotifications());
   });
 
   return app;

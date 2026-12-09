@@ -1,0 +1,1 @@
+- Notifications feature scope decision for ambiguous SHOP-24 issue (src: .ridge/memory/notifications-feature.md)
