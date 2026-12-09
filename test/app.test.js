@@ -30,6 +30,35 @@ test("cart total for single items", async () => {
   assert.equal(t.subtotal, 1450 + 650);
 });
 
+test("cart below $50 of goods adds $4.99 shipping", async () => {
+  const t = await (await post("/api/cart/total", { items: [{ id: "p1", qty: 1 }] })).json();
+  assert.equal(t.subtotal, 1450);
+  assert.equal(t.shipping, 499);
+  assert.equal(t.total, 1450 + 499);
+});
+
+test("cart at exactly $50 of goods has free shipping", async () => {
+  // p1 (1450) x3 + p3 (650) = 5000 cents, the free-shipping threshold.
+  const t = await (
+    await post("/api/cart/total", {
+      items: [{ id: "p1", qty: 1 }, { id: "p1", qty: 1 }, { id: "p1", qty: 1 }, { id: "p3", qty: 1 }],
+    })
+  ).json();
+  assert.equal(t.subtotal, 5000);
+  assert.equal(t.shipping, 0);
+  assert.equal(t.total, 5000);
+});
+
+test("cart above $50 of goods has free shipping", async () => {
+  const t = await (
+    await post("/api/cart/total", { items: [{ id: "p1", qty: 1 }, { id: "p2", qty: 1 }, { id: "p6", qty: 1 }] })
+  ).json();
+  assert.equal(t.subtotal, 1450 + 2200 + 3400);
+  assert.ok(t.subtotal >= 5000);
+  assert.equal(t.shipping, 0);
+  assert.equal(t.total, t.subtotal);
+});
+
 test("placing and reading back an order", async () => {
   const res = await post("/api/orders", { customer: "ana", items: [{ id: "p2", qty: 1 }] });
   assert.equal(res.status, 201);

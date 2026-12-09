@@ -47,6 +47,10 @@ export function createApp() {
   return app;
 }
 
+// Free shipping at $50 (5000 cents) of goods and above; $4.99 below that.
+const SHIPPING_FLAT_FEE = 499;
+const FREE_SHIPPING_THRESHOLD = 5000;
+
 export function cartTotal(items) {
   let subtotal = 0;
   for (const item of items) {
@@ -54,5 +58,6 @@ export function cartTotal(items) {
     if (!product) continue;
     subtotal += product.price;
   }
-  return { subtotal, total: subtotal };
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FLAT_FEE;
+  return { subtotal, shipping, total: subtotal + shipping };
 }
