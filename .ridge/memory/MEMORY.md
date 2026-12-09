@@ -1,0 +1,1 @@
+- contributing-doc.md: CONTRIBUTING.md is standalone at repo root, README links to it
