@@ -37,3 +37,19 @@ test("placing and reading back an order", async () => {
   const back = await (await fetch(`${base}/api/orders/${order.id}`)).json();
   assert.equal(back.status, "placed");
 });
+
+test("cart total multiplies price by quantity", async () => {
+  const t = await (await post("/api/cart/total", { items: [{ id: "p1", qty: 3 }] })).json();
+  assert.equal(t.subtotal, 4350);
+  assert.equal(t.total, 4350);
+});
+
+test("cart total sums mixed quantities across items", async () => {
+  const t = await (await post("/api/cart/total", { items: [{ id: "p1", qty: 2 }, { id: "p3" }, { id: "p3", qty: 0 }, { id: "p3", qty: -1 }, { id: "p3", qty: 1.5 }] })).json();
+  assert.equal(t.subtotal, 2 * 1450 + 650);
+});
+
+test("order total uses item quantity", async () => {
+  const order = await (await post("/api/orders", { customer: "ana", items: [{ id: "p1", qty: 3 }] })).json();
+  assert.equal(order.total, 4350);
+});

@@ -1,1 +1,2 @@
 - Notifications feature scope decision for ambiguous SHOP-24 issue (src: .ridge/memory/notifications-feature.md)
+- [Cart qty handling](cart-qty-invalid.md) — missing qty=1, invalid qty lines skipped
