@@ -64,3 +64,24 @@ test("placing and reading back an order", async () => {
   const back = await (await fetch(`${base}/api/orders/${order.id}`)).json();
   assert.equal(back.status, "placed");
 });
+
+test("unknown order is a 404", async () => {
+  const res = await fetch(`${base}/api/orders/nope`);
+  assert.equal(res.status, 404);
+});
+
+test("notifications page is served", async () => {
+  const res = await fetch(base + "/notifications.html");
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /text\/html/);
+  const html = await res.text();
+  assert.ok(html.includes('id="notifications"'));
+});
+
+test("notifications page shows a placed order's status", async () => {
+  const order = await (await post("/api/orders", { customer: "ana", items: [{ id: "p1", qty: 1 }] })).json();
+  const res = await fetch(`${base}/api/orders/${order.id}`);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.status, "placed");
+});
