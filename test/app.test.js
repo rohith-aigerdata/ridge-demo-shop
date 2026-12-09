@@ -64,3 +64,19 @@ test("placing and reading back an order", async () => {
   const back = await (await fetch(`${base}/api/orders/${order.id}`)).json();
   assert.equal(back.status, "placed");
 });
+
+test("unknown order is a 404", async () => {
+  const res = await fetch(base + "/api/orders/nope");
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).error, "order not found");
+});
+
+test("notifications page is served at /notifications.html", async () => {
+  const res = await fetch(base + "/notifications.html");
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /text\/html/);
+  const html = await res.text();
+  for (const hook of ['id="order-id"', 'id="lookup"', 'id="notification"']) {
+    assert.ok(html.includes(hook), `missing ${hook}`);
+  }
+});
